@@ -31,3 +31,42 @@ done
 echo "Анализ завершен. Результат в файле $OUTPUT"
 EOF
 chmod +x analyze.sh && ./analyze.sh && rm analyze.sh
+
+
+
+
+
+#!/bin/bash
+# verify_installation.sh
+
+echo "=== ПРОВЕРКА УСТАНОВКИ ==="
+
+echo "1. CUDA:"
+nvcc --version
+echo ""
+
+echo "2. NVIDIA Driver:"
+nvidia-smi | grep "Driver Version"
+echo ""
+
+echo "3. TensorRT:"
+trtexec --version | head -2
+echo ""
+
+echo "4. OpenCV Python:"
+python3 -c "
+import cv2
+print(f'OpenCV version: {cv2.__version__}')
+print(f'CUDA devices: {cv2.cuda.getCudaEnabledDeviceCount()}')
+if cv2.cuda.getCudaEnabledDeviceCount() > 0:
+    print('CUDA в OpenCV работает!')
+    print(f'Build info: {cv2.getBuildInformation()}')
+"
+
+echo "5. OpenCV C++ (pkg-config):"
+pkg-config --modversion opencv4
+pkg-config --cflags opencv4
+echo ""
+
+echo "6. Проверка библиотек:"
+ldconfig -p | grep -E "(cudnn|nvinfer|opencv)" | head -20
